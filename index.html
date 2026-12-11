@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biotech World</title><style>
+body{font-family:Tahoma,Arial,sans-serif;background:#eef3f6;color:#1f3a45;margin:0;padding:14px;max-width:520px;margin-inline:auto}
+.c{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}input,button{width:100%;box-sizing:border-box;padding:12px;font-size:16px;margin-top:8px;border-radius:8px;border:1px solid #d5e2e7}
+button{background:#2f7480;color:#fff;border:0}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px;border-bottom:1px solid #e4eef1}.e{color:#b04632}
+</style></head><body><h2>Biotech World</h2>
+<div class="c" id="lg"><input id="s" inputmode="numeric" placeholder="المسلسل"><input id="p" inputmode="tel" placeholder="رقم الموبايل"><button id="go">دخول</button></div>
+<div id="m" class="e"></div><div id="out"></div>
+<script>
+var U=new URLSearchParams(location.search),K=(U.get('k')||'').replace(/[^\w-]/g,''),Q=U.get('q')||'',S,P,$=function(i){return document.getElementById(i)},ST={p:'حضور',a:'غياب',e:'بعذر',m:'تعويض'};
+function esc(v){return String(v).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function fd(d){return d?d.split('-').reverse().join('/'):''}
+function tb(h,rows){return rows.length?'<h4>'+h+'</h4><table>'+rows.map(function(r){return'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>':''}
+function fail(e){$('m').textContent=e.message.replace(/^Error: /,'')}
+function api(f,sid){return fetch('https://script.google.com/macros/s/'+K+'/exec',{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({f:f,s:S,p:P,q:Q,sid:sid})}).then(function(r){return r.json()}).catch(function(){throw new Error('مفيش اتصال. جرّب تاني أو راجع الاستقبال.')}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
+function load(){$('m').textContent='جاري التحميل...';api('view').then(function(d){$('m').textContent='';show(d)}).catch(fail)}
+function show(d){$('lg').style.display='none';$('out').innerHTML='<h3>'+esc(d.name)+'</h3>'+d.courses.map(function(c){var u=c.cur==='USD'?' دولار':' جنيه',mn=function(x){return[fd(x[0]),x[1]+u+(x[2]?' — '+esc(x[2]):'')]};
+return'<div class="c"><b>'+esc(c.course)+'</b>'+(c.done?'<p>✔ حضورك النهارده متسجل</p>':c.can?'<button data-id="'+c.id+'">سجّل حضوري</button>':Q?'<p class="e">مفيش تسجيل حضور ليك النهارده في الكورس ده.</p>':'')+tb('الحساب',[['السعر',c.price+u],['المدفوع',c.paid+u],['الباقي','<b>'+c.rem+u+'</b>']])+tb('الدفعات',(c.dep?[mn([c.depDate,c.dep,c.depM])]:[]).concat(c.pays.map(mn)))+tb('المرتجعات',c.refunds.map(mn))+tb('مواعيد الأقساط',c.dues.map(function(x){return[fd(x[0]),x[1]?'اتدفع':'لسه']}))+tb('الحضور',c.att.map(function(x){return[fd(x[0]),ST[x[1]]||'']}))+'</div>'}).join('')}
+$('go').onclick=function(){S=$('s').value;P=$('p').value;load()};
+$('out').onclick=function(e){var id=e.target.getAttribute('data-id');if(!id)return;e.target.disabled=true;api('attend',Number(id)).then(load).catch(function(x){e.target.disabled=false;fail(x)})};
+</script></body></html>
