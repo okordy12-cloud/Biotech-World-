@@ -88,7 +88,7 @@ input,select,textarea{font-size:16px}
 <aside>
  <div class="brand"><i>B</i><b class="tx">Biotech World</b></div>
  <nav id="nv"></nav>
- <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2026.12.12-4</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي القائمة">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
+ <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2026.12.17-1</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي القائمة">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
 </aside>
 <section>
  <div class="top"><button class="b s" id="mnu" style="display:none">☰ القائمة</button><h1 id="tt"></h1><span id="st" class="bd x"></span><button class="b s" id="pk">طباعة / صورة</button><span id="ta"></span><div class="seg" id="br"></div></div>
@@ -300,14 +300,94 @@ function dupPh(ph,cid,gid,self){const p=dg9(ph);if(p.length<8)return null;return
 const dupMsg=x=>'الرقم ده متسجل قبل كده في نفس الكورس أو المجموعة: '+x.name+' (مسلسل '+x.id+').';
 const canEd=()=>!!ME&&(ME.role==='acc'||!!ME.edit);
 const EDL={name:'الاسم',ph:'الموبايل',country:'الجنسية',date:'التاريخ',price:'السعر',disc:'الخصم',dep:'المقدم',dm:'طريقة دفع المقدم',sales:'السيلز',sch:'الموعد',note:'ملاحظات',amt:'المبلغ',m:'طريقة الدفع',desc:'البيان',cat:'البند'};
-function edOpen(col,id){if(!canEd())return;const o=S[col].find(x=>String(x.id)===String(id));if(!o)return;
+function stuEdOpen(s){
+ const pays=S.payments.filter(p=>p.sid===s.id).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ let d=document.getElementById('edm');if(d)d.remove();d=document.createElement('div');d.id='edm';document.body.appendChild(d);
+ d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;overflow:auto;padding:16px';
+ const E=i=>document.getElementById(i),sales=[...new Set([...S.sales,s.sales].filter(Boolean))];
+ const net0=Math.max(num(s.price)-num(s.disc),0),ref0=S.exp.filter(e=>e.t==='ref'&&e.sid===s.id).reduce((a,e)=>a+num(e.amt),0),paid0=num(s.dep)+pays.reduce((a,p)=>a+num(p.amt),0)-ref0;
+ d.innerHTML=`<div class="card" style="max-width:780px;margin:auto"><h2>تعديل الطالب · مسلسل ${s.id}</h2><div class="mut" style="margin-bottom:8px">نفس خانات الإدخال. الموعد وبداية الكورس بيتحدّدوا من المجموعة بس ومينفعش تكتب فيهم.</div><div id="se_er" class="err"></div><div class="g">`
+ +`<label>تاريخ الحجز *${dti('se_date',fd(s.date))}</label>`
+ +`<label>الاسم *<input id="se_name" value="${esc(s.name)}"></label>`
+ +`<label>رقم الواتس اب<input id="se_ph" value="${esc(s.ph||'')}"></label>`
+ +`<label>الجنسية<select id="se_cn"></select></label>`
+ +`<label>الكورس *<select id="se_c">${S.courses.map(c=>`<option value="${c.id}"${c.id==s.cid?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`
+ +`<label>المحاضر<input id="se_l" readonly></label>`
+ +`<label>نوع السعر<select id="se_t">${TIERS.map((t,i)=>`<option value="${i}"${+s.tier===i?' selected':''}>${t}</option>`).join('')}</select></label>`
+ +`<label>العملة<select id="se_cur"><option value="EGP"${s.cur!=='USD'?' selected':''}>جنيه</option><option value="USD"${s.cur==='USD'?' selected':''}>دولار $</option></select></label>`
+ +`<label>سعر الكورس<input id="se_p" inputmode="decimal" value="${num(s.price)}"></label>`
+ +`<label>الخصم<input id="se_dc" inputmode="decimal" value="${num(s.disc)}"></label>`
+ +`<label>الديبوزت (المقدم)<input id="se_dep" inputmode="decimal" value="${num(s.dep)}"></label>`
+ +`<label>طريقة دفع الديبوزت${pmSel('se_m',s.dm)}</label>`
+ +`<label>المجموعة<select id="se_g"></select></label>`
+ +`<label>مواعيد الكورس<input id="se_s" readonly placeholder="تلقائي من المجموعة"></label>`
+ +`<label>تاريخ بداية الكورس<input id="se_st" readonly placeholder="تلقائي من المجموعة"></label>`
+ +`<label>السيلز<select id="se_sa"><option value="">—</option>${sales.map(x=>`<option${x===s.sales?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`
+ +`<label>الحالة<select id="se_u">${Object.keys(ST).map(k=>`<option value="${k}"${s.st===k?' selected':''}>${ST[k][0]}</option>`).join('')}</select></label>`
+ +`<label id="se_pow">تاريخ التأجيل (فاضي = غير محدد)${dti('se_po',fd(s.post||''))}</label>`
+ +['الأول','الثاني','الثالث','الرابع'].map((n,i)=>`<label>تاريخ القسط ${n}${dti('se_d'+(i+1),fd((s.dues||[])[i]||''))}</label>`).join('')
+ +`<label style="grid-column:1/-1">الاستثناءات / ملاحظات<input id="se_n" value="${esc(s.note||'')}"></label></div>`
+ +`<h3 style="margin:14px 0 4px">الدفعات والأقساط المستلمة</h3><div class="mut" style="margin-bottom:6px">الديبوزت بيتعدّل من خانته فوق. هنا الدفعات اللي اتسلّمت بعده: عدّل المبلغ أو التاريخ أو الطريقة، أو علّم «احذف».</div>`
+ +(pays.length?`<div style="overflow-x:auto"><table class="fix"><thead><tr><th>التاريخ</th><th>المبلغ</th><th>طريقة الدفع</th><th>حذف</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${dti('sp_d'+p.id,fd(p.date))}</td><td><input id="sp_a${p.id}" inputmode="decimal" value="${num(p.amt)}"></td><td>${pmSel('sp_m'+p.id,p.m)}</td><td style="text-align:center"><input type="checkbox" id="sp_x${p.id}"></td></tr>`).join('')}</tbody></table></div>`:'<div class="mut">مفيش دفعات بعد الديبوزت.</div>')
+ +`<div class="mut" style="margin:8px 0">المدفوع دلوقتي: ${mc(paid0,s.cur)} · الصافي بعد الخصم: ${mc(net0,s.cur)} · الباقي: ${mc(Math.max(net0-paid0,0),s.cur)}</div>`
+ +`<button class="b" data-sed="${s.id}">احفظ</button> <button class="b s" data-edx="1">إلغاء</button></div>`;
+ const cos=()=>S.courses.find(x=>x.id==E('se_c').value);
+ const sync=src=>{const c=cos(),has=!!(c&&S.groups.some(x=>x.cid===c.id));E('se_l').value=c?c.lect||'':'';
+  if(src==='init'||src==='c'){const keepC=src==='init'?s.country:E('se_cn').value,ops=natOpts(c);E('se_cn').innerHTML=ops+(keepC&&!ops.includes('>'+keepC+'<')?`<option>${esc(keepC)}</option>`:'');if(keepC&&[...E('se_cn').options].some(o=>o.value===keepC))E('se_cn').value=keepC;
+   const g0=src==='init'&&s.gid&&c&&c.id===s.cid?String(s.gid):'';E('se_g').innerHTML='<option value="">'+(has?'اختار المجموعة':'—')+'</option>'+gOpts(c);E('se_g').value=g0;E('se_g').parentNode.classList.toggle('hide',!has&&!s.gid)}
+  if(src==='c'||src==='cn'||src==='t'){const r=priceFor(c,E('se_cn').value.trim()||'مصري',+E('se_t').value);E('se_p').value=r.price;E('se_cur').value=r.cur}
+  const gg=S.groups.find(x=>x.id==E('se_g').value);
+  if(gg){E('se_s').value=gShort(gg);E('se_st').value=fd(gg.start)}else if(src==='init'&&c&&c.id===s.cid&&!s.gid){E('se_s').value=s.sch||'';E('se_st').value=fd(s.start||'')}else{E('se_s').value='';E('se_st').value=''}
+  E('se_pow').classList.toggle('hide',E('se_u').value!=='book')};
+ d.addEventListener('change',e=>{const i=e.target.id;if(i==='se_c')sync('c');else if(i==='se_cn')sync('cn');else if(i==='se_t')sync('t');else if(i==='se_g'||i==='se_u')sync('g')});
+ sync('init')}
+function stuEdSave(id){
+ const s=S.students.find(x=>String(x.id)===String(id)),d=document.getElementById('edm');if(!s||!d)return;
+ const E=i=>document.getElementById(i),V=i=>E(i).value.trim(),er=E('se_er'),bad=m=>{er.textContent=m;er.scrollIntoView({block:'nearest'})};
+ const c=S.courses.find(x=>x.id==V('se_c')),nm=V('se_name'),st=V('se_u'),gg=S.groups.find(x=>x.id==V('se_g')),has=!!(c&&S.groups.some(x=>x.cid===c.id));
+ if(!nm)return bad('اكتب الاسم.');if(!c)return bad('اختار الكورس.');
+ const dt=pd(V('se_date')),po=pd(V('se_po')),dues=[1,2,3,4].map(i=>pd(V('se_d'+i)));
+ if(dt===null||po===null||dues.includes(null))return bad('في تاريخ مكتوب غلط. اكتبه بالشكل يوم/شهر/سنة (مثال 25/12/2026).');
+ if(!dt)return bad('اكتب تاريخ الحجز.');
+ const pays=S.payments.filter(p=>p.sid===s.id).map(p=>({p,date:pd(V('sp_d'+p.id)),amt:num(V('sp_a'+p.id)),m:V('sp_m'+p.id),del:E('sp_x'+p.id).checked}));
+ if(pays.some(x=>!x.del&&(x.date===null||!x.date)))return bad('اكتب تاريخ كل دفعة بالشكل يوم/شهر/سنة.');
+ if(pays.some(x=>!x.del&&!(x.amt>0)))return bad('مبلغ الدفعة لازم يكون أكبر من صفر. لو الدفعة غلط علّم عليها «احذف».');
+ if(st==='cont'&&c&&!has&&c.id!==s.cid)return bad('الكورس ده ملوش مجموعات. اعمل له مجموعة الأول من «الحضور والمجاميع».');
+ if(st==='cont'&&has&&!gg&&(s.gid||s.st!=='cont'||c.id!==s.cid))return bad('الطالب المستمر لازم يكون في مجموعة. اختار المجموعة.');
+ if(s.sales&&!V('se_sa'))return bad('السيلز مينفعش يتفضّى.');
+ if(s.dm&&!V('se_m'))return bad('طريقة دفع الديبوزت مينفعش تتفضّى.');
+ if((s.dues||[])[0]&&!dues[0])return bad('تاريخ القسط الأول مينفعش يتفضّى.');
+ if((s.dues||[])[1]&&!dues[1])return bad('تاريخ القسط الثاني مينفعش يتفضّى.');
+ const key=norm(nm);if((norm(s.name)!==key||c.id!==s.cid)&&S.students.some(x=>x.id!==s.id&&norm(x.name)===key&&x.cid===c.id))return bad('الطالب ده موجود قبل كده في نفس الكورس ('+c.name+') — مبنقبلش أسماء مكررة.');
+ const gid=gg?gg.id:0,ph=V('se_ph');
+ if((st==='cont'||st==='book')&&(ph!==(s.ph||'')||c.id!==s.cid||gid!==(s.gid||0))){const dp=dupPh(ph,c.id,gid,s.id);if(dp)return bad(dupMsg(dp))}
+ if(gg&&gg.id!==s.gid&&gg.cap&&S.students.filter(x=>x.gid===gg.id&&!gone(x)).length>=gg.cap)return bad('المجموعة دي كاملة ('+gg.cap+' طالب). اختار مجموعة تانية.');
+ const price=num(V('se_p')),disc=num(V('se_dc')),dep=num(V('se_dep')),tier=+V('se_t'),net=Math.max(price-disc,0);
+ if(dep>net)return bad('الديبوزت أكبر من سعر الكورس بعد الخصم.');
+ const refs=S.exp.filter(e=>e.t==='ref'&&e.sid===s.id).reduce((a,e)=>a+num(e.amt),0),paidNew=dep+pays.filter(x=>!x.del).reduce((a,x)=>a+x.amt,0)-refs;
+ if(tier!==3&&paidNew>net+0.001)return bad('المدفوع ('+fm(paidNew)+') أكبر من سعر الكورس بعد الخصم ('+fm(net)+'). عدّل المبلغ أو السعر أو الخصم.');
+ const nc=V('se_cur');if(nc!==s.cur){if(ARM!=='secur:'+s.id+nc){ARM='secur:'+s.id+nc;return bad('عملة الطالب '+cname(s.cur)+' وانت مختار '+cname(nc)+'. ده هيغيّر عملة الطالب وكل دفعاته. دوس «احفظ» تاني للتأكيد.')}}ARM='';
+ const ch=[],set=(k,lb,nv,f)=>{const ov=s[k]??'';if(String(ov)!==String(nv)){ch.push(lb+': '+(f?f(ov):ov)+' ← '+(f?f(nv):nv));s[k]=nv}};
+ set('date','تاريخ الحجز',dt,fd);set('name','الاسم',nm);set('ph','الموبايل',ph);set('country','الجنسية',V('se_cn'));
+ set('cid','الكورس',c.id,x=>crs(x).name);set('tier','نوع السعر',tier,x=>TIERS[x]);set('price','السعر',price);set('disc','الخصم',disc);set('dep','المقدم',dep);set('dm','طريقة دفع المقدم',V('se_m'));
+ set('sales','السيلز',V('se_sa'));set('st','الحالة',st,x=>(ST[x]||[x])[0]);set('post','تاريخ التأجيل',st==='book'?po:'',fd);
+ set('gid','المجموعة',gid,x=>{const g0=S.groups.find(y=>y.id===x);return g0?gShort(g0):'—'});
+ if(gg){set('sch','الموعد',gShort(gg));set('start','بداية الكورس',gg.start||'',fd)}else if(gid!==(s.gid||0)||c.id!==s.cid){s.sch='';s.start=''}
+ const od=s.dues||[],nd=dues;['الأول','الثاني','الثالث','الرابع'].forEach((n,i)=>{if((od[i]||'')!==(nd[i]||''))ch.push('القسط '+n+': '+fd(od[i]||'')+' ← '+fd(nd[i]||''))});s.dues=nd;
+ set('note','ملاحظات',V('se_n'));
+ pays.forEach(x=>{if(x.del){rv('دفعة','حذف',s.name+' — دفعة '+fd(x.p.date),x.p.amt,s.cur,{k:'p',snap:{p:x.p,s:s}});S.payments=S.payments.filter(y=>y.id!==x.p.id)}
+  else{const pc=[];if(x.p.date!==x.date){pc.push('التاريخ '+fd(x.p.date)+' ← '+fd(x.date));x.p.date=x.date}if(num(x.p.amt)!==x.amt){pc.push('المبلغ '+x.p.amt+' ← '+x.amt);x.p.amt=x.amt}if((x.p.m||'')!==x.m){pc.push('الطريقة '+(x.p.m||'')+' ← '+x.m);x.p.m=x.m}if(pc.length)ch.push('دفعة '+fd(x.p.date)+': '+pc.join('، '))}});
+ if(ch.length)rv('تعديل','تعديل','#'+s.id+' '+s.name+': '+ch.join('، '),0,s.cur,{k:'s',id:s.id});
+ if(nc!==s.cur)setCur(s,nc);
+ save();toast(ch.length||nc!==s.cur||pays.some(x=>x.del)?'اتعدل':'مفيش تغيير');d.remove();draw()}
+function edOpen(col,id){if(!canEd())return;const o=S[col].find(x=>String(x.id)===String(id));if(!o)return;if(col==='students'){stuEdOpen(o);return}
  const keys=(col==='students'?['name','ph','country','date','price','disc','dep','dm','sales','sch','note']:col==='payments'?['date','amt','m']:['date','amt','m','cat','desc','name','note']).filter(k=>col==='students'||k in o);
  const pays=col==='students'?S.payments.filter(p=>p.sid===o.id).map(p=>`<button class="b s" data-edit="payments:${p.id}">تعديل دفعة ${fd(p.date)} — ${p.amt}</button>`).join(' '):'';
  let d=document.getElementById('edm');if(!d){d=document.createElement('div');d.id='edm';document.body.appendChild(d)}
  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;overflow:auto;padding:16px';
  d.innerHTML=`<div class="card" style="max-width:640px;margin:auto"><h2>تعديل</h2><div class="g">${keys.map(k=>`<label>${EDL[k]}<input data-ek="${k}"${k==='sch'?' readonly':''} type="${k==='date'?'date':['price','disc','dep','amt'].includes(k)?'number':'text'}" value="${esc(String(o[k]??''))}"></label>`).join('')}</div><div style="margin:10px 0">${pays}</div><button class="b" data-eds="${col}:${o.id}">احفظ</button> <button class="b s" data-edx="1">إلغاء</button></div>`}
 document.addEventListener('click',e=>{const t=e.target.dataset||{},d=document.getElementById('edm');
- if(t.edit){const[c,i]=t.edit.split(':');edOpen(c,i)}else if(t.edx)d.remove();
+ if(t.edit){const[c,i]=t.edit.split(':');edOpen(c,i)}else if(t.edx)d.remove();else if(t.sed&&canEd())stuEdSave(t.sed);
  else if(t.eds&&canEd()){const[col,id]=t.eds.split(':'),o=S[col].find(x=>String(x.id)===id),ch=[];if(!o){d.remove();return}
   if(col==='students'){const pi=d.querySelector('[data-ek="ph"]');const dp=pi&&dupPh(pi.value,o.cid,o.gid,o.id);if(dp&&(o.st==='cont'||o.st==='book')){toast(dupMsg(dp));return}}
   d.querySelectorAll('[data-ek]').forEach(i=>{const k=i.dataset.ek,v=i.type==='number'?num(i.value):i.value.trim();if(k==='sch'||((k==='date'||k==='name')&&!v))return;if(String(o[k]??'')!==String(v)){ch.push(EDL[k]+': '+(o[k]??'')+' ← '+v);o[k]=v}});
