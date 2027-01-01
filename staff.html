@@ -150,7 +150,7 @@ tr.imgrow td{background:var(--soft);text-align:center}.imgbox{padding:6px;displa
 <aside>
  <div class="brand"><i class="lg"></i><b class="tx">Biotech World<small>نظام إدارة الكورسات</small></b></div>
  <div class="navw"><div id="blob"></div><nav id="nv"></nav></div>
- <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2027.01.01-9</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي / توسيع القائمة (Ctrl+B)">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
+ <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2027.01.01-11</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي / توسيع القائمة (Ctrl+B)">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
 </aside>
 <section>
  <div class="top"><button class="b s" id="mnu" style="display:none">☰ القائمة</button><h1 id="tt"></h1><span id="st" class="bd x"></span><button class="b s" id="pk">طباعة / صورة</button><span id="ta"></span><div class="seg" id="br"></div></div>
@@ -399,7 +399,7 @@ function stuEdOpen(s){
  const cos=()=>S.courses.find(x=>x.id==E('se_c').value);
  const sync=src=>{const c=cos(),has=!!(c&&S.groups.some(x=>gHas(x,c.id)));E('se_l').value=c?c.lect||'':'';
   if(src==='init'||src==='c'){const keepC=src==='init'?s.country:E('se_cn').value,ops=natOpts(c);E('se_cn').innerHTML=ops+(keepC&&!ops.includes('>'+keepC+'<')?`<option>${esc(keepC)}</option>`:'');if(keepC&&[...E('se_cn').options].some(o=>o.value===keepC))E('se_cn').value=keepC;
-   const g0=src==='init'&&s.gid&&c&&c.id===s.cid?String(s.gid):'';E('se_g').innerHTML='<option value="">'+(has?'اختار المجموعة':'—')+'</option>'+gOpts(c);E('se_g').value=g0;E('se_g').parentNode.classList.toggle('hide',!has&&!s.gid)}
+   const g0=src==='init'&&s.gid&&c&&c.id===s.cid?String(s.gid):'';E('se_g').innerHTML='<option value="">'+(has?'اختار المجموعة':'مفيش مجموعة للكورس ده، اعملها من المجاميع')+'</option>'+gOpts(c);E('se_g').value=g0;E('se_g').parentNode.classList.remove('hide')}
   if(src==='c'||src==='cn'||src==='t'){const r=priceFor(c,E('se_cn').value.trim()||'مصري',+E('se_t').value);E('se_p').value=r.price;E('se_cur').value=r.cur}
   const gg=S.groups.find(x=>x.id==E('se_g').value);
   if(gg){E('se_s').value=gShort(gg);E('se_st').value=fd(gg.start)}else if(src==='init'&&c&&c.id===s.cid&&!s.gid){E('se_s').value=s.sch||'';E('se_st').value=fd(s.start||'')}else{E('se_s').value='';E('se_st').value=''}
@@ -415,9 +415,9 @@ function stuEdSave(id){
  const dt=pd(V('se_date')),po=pd(V('se_po')),dues0=[1,2,3,4].map(i=>pd(V('se_d'+i)));
  if(dt===null||po===null||dues0.includes(null))return bad('في تاريخ مكتوب غلط. اكتبه بالشكل يوم/شهر/سنة (مثال 25/12/2026).');
  const dues=s.cd?dues0:(gg&&gg.dues&&gg.dues.some(Boolean)?gg.dues.map(x=>x||''):(s.dues||[]).map(x=>x||''));
- if(!dt)return bad('اكتب تاريخ الحجز.');
+ if(!dt&&s.date)return bad('اكتب تاريخ الحجز.');
  const pays=S.payments.filter(p=>p.sid===s.id).map(p=>({p,date:pd(V('sp_d'+p.id)),amt:num(V('sp_a'+p.id)),m:V('sp_m'+p.id),del:E('sp_x'+p.id).checked}));
- if(pays.some(x=>!x.del&&(x.date===null||!x.date)))return bad('اكتب تاريخ كل دفعة بالشكل يوم/شهر/سنة.');
+ if(pays.some(x=>!x.del&&(x.date===null||(!x.date&&x.p.date))))return bad('اكتب تاريخ كل دفعة بالشكل يوم/شهر/سنة.');
  if(pays.some(x=>!x.del&&!(x.amt>0)))return bad('مبلغ الدفعة لازم يكون أكبر من صفر. لو الدفعة غلط علّم عليها «احذف».');
  if(st==='cont'&&c&&!has&&c.id!==s.cid)return bad('الكورس ده ملوش مجموعات. اعمل له مجموعة الأول من «الحضور والمجاميع».');
  if(st==='cont'&&has&&!gg&&(s.gid||s.st!=='cont'||c.id!==s.cid))return bad('الطالب المستمر لازم يكون في مجموعة. اختار المجموعة.');
@@ -482,7 +482,7 @@ function remT(L){const R=remList(L);$('#dbk').innerHTML=`<div class="kp"><div><s
 const remMsg=s=>{const c=crs(s.cid).name,h='أهلاً '+s.name+'،\n';
  if(RM==='bk')return h+'بنعرفك إن معادك يوم '+fd(pd(RMD))+' في كورس '+c+' اللي حضرتك حاجز فيه. من فضلك أكد الحجز، أو عرفنا لو فيه أي تغيير أو إلغاء.';
  if(RM==='inst')return h+'بنفكرك إن على حضرتك قسط يوم '+fd(nd(s))+' في كورس '+c+' ولازم السداد. المتبقي: '+mc(calc(s).rem,s.cur)+'.';
- return h+'رقم المسلسل بتاعك: '+s.id+(SL?'\nلينك الحضور وكشف الحساب:\n'+SL:'')};
+ return idMsg(s)};
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='rm_m'){RM=t.value;draw();if(RM==='id'&&!SL){const plain=()=>location.href.split('?')[0].replace(/staff\.html$/,'')+'?k='+(new URLSearchParams(location.search).get('k')||'');SL=plain();if(GAS)gas('qrLink',TOKEN).then(l=>SL=shortL(l.qr)).catch(()=>{})}}else if(t.id==='rm_d')RMD=t.value});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const s=S.students.find(x=>x.id==b.dataset.rm);if(!s)return;if(RM==='bk'&&!pd(RMD)){toast('اكتب معاد المجموعة الجاية الأول');return}window.open('https://wa.me/'+waNum(s.ph)+'?text='+encodeURIComponent(remMsg(s)),'_blank')});
 function dbT(){const L=S.students.filter(vis).filter(fmatch),ow=L.filter(s=>calc(s).rem>0);if(RM)return remT(L);
@@ -620,13 +620,14 @@ const orph=g=>S.students.filter(s=>s.gid&&act0(s)&&gHas(g,s.cid)&&!S.groups.some
 function orphBox(g){const L=canEd()?orph(g):[];return L.length?`<div class="card"><h2>طلاب من المجموعة المدموجة لسه ما اتنقلوش (${L.length})</h2><div class="mut">${L.map(s=>esc(s.name)+' ('+s.id+')').join('، ')}</div><button class="b" data-or="${g.id}">رجّعهم للمجموعة دي</button></div>`:''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-or]');if(!b)return;const g=S.groups.find(x=>x.id==b.dataset.or);if(!g||!canEd())return;const L=orph(g);L.forEach(s=>{const old=s.gid;s.gid=g.id;s.sch=gShort(g);S.att.forEach(a=>{if(a.gid===old&&Math.floor(a.id/100000)===s.id)a.gid=g.id})});rv('مجموعة','تعديل','رجّعنا '+L.length+' طالب للمجموعة: '+gLabel(g),0,'EGP');save();draw();toast('رجعوا '+L.length)});
 const shortL=l=>/\.github\.io$/.test(location.hostname)&&new URLSearchParams(location.search).get('k')==='AKfycbxTNoq-0Is4ylA-Yyuz6lb_ThmhVsLKqFEQgusKNxBN5i0FwCeJOURfkafmBuMHSkFD'?location.href.split(/[?#]/)[0].replace(/staff\.html$/,''):l;
+const idMsg=s=>'أهلاً '+s.name+'،\nده رقم المسلسل بتاعك: '+s.id+'\n\nوده اللينك اللي حضرتك هتسجل بيه، برقم المسلسل ورقم هاتفك المسجل في Biotech World:\nhttps://okordy12-cloud.github.io/Biotech-World-/\n\nتنبيه: ده لينك تسجيل الحضور وكشف حسابك، ومالوش أي علاقة بلينك المحاضرة.';
 let SEND=0,SW=null;
 const sendStop=()=>{SEND=0;if(SW)SW.close();SW=null};
 async function sendNew(ns){if(!SEND)return;SEND=0;const w=SW;SW=null;if(!ns.ph){w&&w.close();toast('اتضاف، بس مفيش رقم موبايل');return}
- let l=location.href.split('?')[0].replace(/staff\.html$/,'')+'?k='+(new URLSearchParams(location.search).get('k')||'');if(GAS){try{l=shortL((await gas('qrLink',TOKEN)).qr)}catch(e){}}
- const u='https://wa.me/'+waNum(ns.ph)+'?text='+encodeURIComponent('أهلاً '+ns.name+'،\nرقم المسلسل بتاعك: '+ns.id+'\nلينك الحضور وكشف الحساب:\n'+l);if(w)w.location=u;else window.open(u,'_blank')}
+ const u='https://wa.me/'+waNum(ns.ph)+'?text='+encodeURIComponent(idMsg(ns));
+ if(w&&!w.closed)w.location=u;else if(!window.open(u,'_blank'))location.href=u}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-addsend]'))return;const er=document.getElementById('er');if(er)er.textContent='';SEND=Date.now();SW=window.open('','_blank');document.querySelector('[data-a="add"]').click();
- const t=setInterval(()=>{if(!SEND)return clearInterval(t);const x=document.getElementById('er');if((x&&x.textContent)||Date.now()-SEND>30000){sendStop();clearInterval(t)}},300)});
+ const t=setInterval(()=>{if(!SEND)return clearInterval(t);const x=document.getElementById('er');if((x&&x.textContent&&!x.textContent.startsWith('جاري'))||Date.now()-SEND>60000){sendStop();clearInterval(t)}},300)});
 function gDetail(g){return orphBox(g)+gDetail0(g)+mergeBox(g)}
 function gMerge(a,b){const A=S.groups.find(x=>x.id==a),B=S.groups.find(x=>x.id==b);if(!A||!B||A===B||!canEd())return;
  const diff=gShort(A)!==gShort(B)||String(A.start)!==String(B.start)||JSON.stringify(A.dues||[])!==JSON.stringify(B.dues||[]);
