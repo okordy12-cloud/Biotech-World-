@@ -150,7 +150,7 @@ tr.imgrow td{background:var(--soft);text-align:center}.imgbox{padding:6px;displa
 <aside>
  <div class="brand"><i class="lg"></i><b class="tx">Biotech World<small>نظام إدارة الكورسات</small></b></div>
  <div class="navw"><div id="blob"></div><nav id="nv"></nav></div>
- <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2027.01.01-7</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي / توسيع القائمة (Ctrl+B)">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
+ <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2027.01.01-8</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي / توسيع القائمة (Ctrl+B)">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
 </aside>
 <section>
  <div class="top"><button class="b s" id="mnu" style="display:none">☰ القائمة</button><h1 id="tt"></h1><span id="st" class="bd x"></span><button class="b s" id="pk">طباعة / صورة</button><span id="ta"></span><div class="seg" id="br"></div></div>
@@ -294,9 +294,9 @@ async function initDb(){if(GAS){LOCAL=false;READY=false;COLS.forEach(k=>S[k]=[])
 async function login(){const pw=$('#lg_p').value.trim();if(!pw)return;
  if(GAS){try{$('#lg_e').textContent='جاري التحميل...';const r=await gas('login',pw,DEV);TOKEN=r.token;ME=r.user;PRE=r.first;if(r.users){USERS=r.users;ACC=r.users}try{sessionStorage.setItem('cm_t',JSON.stringify({t:TOKEN,u:ME}))}catch(e){}$('#lg_p').value='';$('#lg_e').textContent='';tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash';await gstart();draw()}catch(e){$('#lg_e').textContent=(e&&e.message)||'حصلت مشكلة. جرّب تاني.'}return}
  for(const a of ACC){const ok=a.pw?a.pw===pw:(a.h&&await sha(a.id+':'+pw)===a.h);if(ok){ME=a;try{sessionStorage.setItem('cm_me',a.id)}catch(e){}$('#lg_p').value='';$('#lg_e').textContent='';tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash';seedIf();draw();return}}$('#lg_e').textContent='كلمة السر غلط. جرّب تاني.'}
-async function addStu(ns,c,nm){if(GAS){try{ns.id=await gas('addStudent',TOKEN,JSON.stringify(ns))}catch(e){toast('تعذر الحفظ: '+((e&&e.message)||'جرّب تاني'));document.getElementById('er')&&(g('er').textContent='');return}clearDraft('f_');S.students.push(ns);LAST.students.set(String(ns.id),JSON.stringify(ns));rv('طالب','إضافة','#'+ns.id+' '+nm+' — '+c.name,ns.dep,ns.cur,{k:'s',id:ns.id});save();toast('اتضاف الطالب: '+nm+' (مسلسل '+ns.id+')');draw();return}
+async function addStu(ns,c,nm){if(GAS){try{ns.id=await gas('addStudent',TOKEN,JSON.stringify(ns))}catch(e){toast('تعذر الحفظ: '+((e&&e.message)||'جرّب تاني'));sendStop();document.getElementById('er')&&(g('er').textContent='');return}clearDraft('f_');S.students.push(ns);LAST.students.set(String(ns.id),JSON.stringify(ns));rv('طالب','إضافة','#'+ns.id+' '+nm+' — '+c.name,ns.dep,ns.cur,{k:'s',id:ns.id});save();toast('اتضاف الطالب: '+nm+' (مسلسل '+ns.id+')');sendNew(ns);draw();return}
  if(DB){for(let i=0;i<12;i++){try{const r=await DB.doc('locks/serial').acquire({holder:HOLD,ttlMs:3000});if(r.acquired)break}catch(e){break}await new Promise(z=>setTimeout(z,350))}}
- clearDraft('f_');ns.id=nextSerial();S.students.push(ns);rv('طالب','إضافة','#'+ns.id+' '+nm+' — '+c.name,ns.dep,ns.cur,{k:'s',id:ns.id});save();toast('اتضاف الطالب: '+nm+' (مسلسل '+ns.id+')');draw()}
+ clearDraft('f_');ns.id=nextSerial();S.students.push(ns);rv('طالب','إضافة','#'+ns.id+' '+nm+' — '+c.name,ns.dep,ns.cur,{k:'s',id:ns.id});save();toast('اتضاف الطالب: '+nm+' (مسلسل '+ns.id+')');sendNew(ns);draw()}
 function lab(){fx2();imgRestore();document.querySelectorAll('#mn table:not(.fix)').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(h[i]&&!(c.colSpan>1))c.setAttribute('data-l',h[i])}))})}
 let _pc={sig:'',m:null,r:null},_sm={arr:null,n:-1,m:null};
 function pidx(){const P=S.payments,E=S.exp,sig=P.length+':'+E.length+':'+((P[P.length-1]||{}).id||0)+':'+((E[E.length-1]||{}).id||0);if(_pc.sig===sig&&_pc.m)return _pc;const m=new Map(),r=new Map();P.forEach(p=>{let l=m.get(p.sid);if(!l){l=[];m.set(p.sid,l)}l.push(p)});m.forEach(l=>l.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id));E.forEach(e=>{if(e.t==='ref')r.set(e.sid,(r.get(e.sid)||0)+e.amt)});_pc={sig,m,r};return _pc}
@@ -336,7 +336,7 @@ function entry(){
  <label>تاريخ القسط الأول${dti('f_d1','','readonly')}</label><label>تاريخ القسط الثاني${dti('f_d2','','readonly')}</label><label>تاريخ القسط الثالث${dti('f_d3','','readonly')}</label><label>تاريخ القسط الرابع${dti('f_d4','','readonly')}</label>
  <label>وقت الإدخال (تلقائي)<input class="tsf" readonly></label><label style="grid-column:1/-1">الاستثناءات / ملاحظات<input id="f_n"></label></div>
  <datalist id="dl-sc">${[...new Set(S.students.map(s=>s.sch).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
- <div class="pv" id="pv"></div><div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b" data-a="add">إضافة</button><button class="b s" data-a="clr" data-v="f_">مسح الخانات</button></div><div id="er" class="err" style="margin-top:10px"></div></div>`}
+ <div class="pv" id="pv"></div><div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b" data-a="add">إضافة</button><button class="b" data-addsend>إضافة وإرسال الرقم المسلسل</button><button class="b s" data-a="clr" data-v="f_">مسح الخانات</button></div><div id="er" class="err" style="margin-top:10px"></div></div>`}
 function flt(){const uq=k=>[...new Set(S.students.filter(vis).map(s=>s[k]).filter(Boolean))].sort();
  const so=(k,a)=>`<select id="fl_${k}" data-f="${k}"><option value="">الكل</option>${a.map(x=>`<option${x===F[k]?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
  return`<div class="card"><h2>بحث</h2><div class="g"><label>المسلسل<input id="fl_id" data-f="id" value="${esc(F.id)}" inputmode="numeric" autocomplete="off"></label><label>الاسم (جزء منه)<input id="fl_name" data-f="name" value="${esc(F.name)}" autocomplete="off"></label><label>رقم الواتس اب<input id="fl_ph" data-f="ph" value="${esc(F.ph)}" autocomplete="off"></label><label>الكورس<select id="fl_c" data-f="c"><option value="">الكل</option>${opts(F.c,br)}</select></label><label>الجنسية${so('nat',uq('country'))}</label><label>مواعيد الكورس${so('sch',uq('sch'))}</label><label>السيلز${so('sa',uq('sales'))}</label>${tab==='db'||tab==='in'?`<label>الحالة<select id="fl_st" data-f="st"><option value="">الكل</option>${Object.keys(ST).map(k=>`<option value="${k}"${F.st===k?' selected':''}>${ST[k][0]}</option>`).join('')}</select></label>`:''}</div><div style="margin-top:10px"><button class="b s" data-a="fclr">مسح البحث</button></div></div>`}
@@ -361,7 +361,7 @@ function inst(){
  <div class="card"><div id="ilt"></div></div>`}
 function db(){return'<div id="dbk"></div>'+flt()+remCard()+'<div class="card"><div class="mut" style="margin-bottom:8px">الصف الأحمر = عليه فلوس (الغامق: لم يدفع شيئًا) · دوس ▾ لتفاصيل الطالب كاملة · التعديل للمحاسب بس</div><div id="dbt"></div></div>'}
 const dg9=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').slice(-9);
-function dupPh(ph,cid,gid,self){const p=dg9(ph);if(p.length<8)return null;return S.students.find(x=>x.id!==self&&(x.st==='cont'||x.st==='book')&&dg9(x.ph)===p&&(x.cid===cid||(gid&&x.gid===gid)))||null}
+function dupPh(ph,cid,gid,self){const p=dg9(ph);if(p.length<8)return null;return S.students.find(x=>x.id!==self&&(x.st==='cont'||x.st==='book')&&dg9(x.ph)===p&&x.cid===cid)||null}
 const dupMsg=x=>x.st==='book'?'الطالب ده حاجز بالفعل: '+x.name+' (مسلسل '+x.id+'). لو عايز تكمّله حوّله لمستمر من تاب «الحجوزات».':'الرقم ده متسجل قبل كده في نفس الكورس أو المجموعة: '+x.name+' (مسلسل '+x.id+').';
 const canEd=()=>!!ME&&(ME.role==='acc'||!!ME.edit);
 const EDL={name:'الاسم',ph:'الموبايل',country:'الجنسية',date:'التاريخ',price:'السعر',disc:'الخصم',dep:'المقدم',dm:'طريقة دفع المقدم',sales:'السيلز',sch:'الموعد',note:'ملاحظات',amt:'المبلغ',m:'طريقة الدفع',desc:'البيان',cat:'البند'};
@@ -616,7 +616,17 @@ function gDuesH(g,L){const dq=g.dues||[],n=L.filter(s=>!s.cd).length;return`<div
 function gcs(g){return g.cids||[g.cid]}
 function gHas(g,id){return gcs(g).includes(id)}
 function mergeBox(g){if(!canEd())return'';const o=S.groups.filter(x=>x.id!==g.id);return o.length?`<div class="card"><h2>دمج مجموعة في دي</h2><div class="g"><label>المجموعة<select id="gm_${g.id}"><option value="">اختار</option>${o.map(x=>`<option value="${x.id}">${esc(gLabel(x))}</option>`).join('')}</select></label></div><button class="b" data-gm="${g.id}">ادمج</button></div>`:''}
-function gDetail(g){return gDetail0(g)+mergeBox(g)}
+const orph=g=>S.students.filter(s=>s.gid&&act0(s)&&gHas(g,s.cid)&&!S.groups.some(x=>x.id===s.gid));
+function orphBox(g){const L=canEd()?orph(g):[];return L.length?`<div class="card"><h2>طلاب من المجموعة المدموجة لسه ما اتنقلوش (${L.length})</h2><div class="mut">${L.map(s=>esc(s.name)+' ('+s.id+')').join('، ')}</div><button class="b" data-or="${g.id}">رجّعهم للمجموعة دي</button></div>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-or]');if(!b)return;const g=S.groups.find(x=>x.id==b.dataset.or);if(!g||!canEd())return;const L=orph(g);L.forEach(s=>{const old=s.gid;s.gid=g.id;s.sch=gShort(g);S.att.forEach(a=>{if(a.gid===old&&Math.floor(a.id/100000)===s.id)a.gid=g.id})});rv('مجموعة','تعديل','رجّعنا '+L.length+' طالب للمجموعة: '+gLabel(g),0,'EGP');save();draw();toast('رجعوا '+L.length)});
+let SEND=0,SW=null;
+const sendStop=()=>{SEND=0;if(SW)SW.close();SW=null};
+async function sendNew(ns){if(!SEND)return;SEND=0;const w=SW;SW=null;if(!ns.ph){w&&w.close();toast('اتضاف، بس مفيش رقم موبايل');return}
+ let l=location.href.split('?')[0].replace(/staff\.html$/,'')+'?k='+(new URLSearchParams(location.search).get('k')||'');if(GAS){try{l=(await gas('qrLink',TOKEN)).qr}catch(e){}}
+ const u='https://wa.me/'+waNum(ns.ph)+'?text='+encodeURIComponent('أهلاً '+ns.name+'،\nرقم المسلسل بتاعك: '+ns.id+'\nلينك الحضور وكشف الحساب:\n'+l);if(w)w.location=u;else window.open(u,'_blank')}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-addsend]'))return;const er=document.getElementById('er');if(er)er.textContent='';SEND=Date.now();SW=window.open('','_blank');document.querySelector('[data-a="add"]').click();
+ const t=setInterval(()=>{if(!SEND)return clearInterval(t);const x=document.getElementById('er');if((x&&x.textContent)||Date.now()-SEND>30000){sendStop();clearInterval(t)}},300)});
+function gDetail(g){return orphBox(g)+gDetail0(g)+mergeBox(g)}
 function gMerge(a,b){const A=S.groups.find(x=>x.id==a),B=S.groups.find(x=>x.id==b);if(!A||!B||A===B||!canEd())return;
  const diff=gShort(A)!==gShort(B)||String(A.start)!==String(B.start)||JSON.stringify(A.dues||[])!==JSON.stringify(B.dues||[]);
  if(!confirm('هتدمج «'+gLabel(B)+'» في «'+gLabel(A)+'».'+(diff?'\nخد بالك: المواعيد أو تواريخ الأقساط مختلفة، وهتتاخد مواعيد المجموعة اللي فتحتها.':'')+'\nتكمل؟'))return;
