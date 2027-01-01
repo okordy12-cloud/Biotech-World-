@@ -16,7 +16,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 5px;bord
 <div class="c" id="lg"><input id="s" inputmode="numeric" placeholder="المسلسل"><label style="display:block">كود الدولة<select id="cc" style="width:100%;font:inherit;padding:10px;margin:6px 0;border-radius:8px"></select></label><input id="p" inputmode="tel" placeholder="رقم الموبايل"><small id="hint" style="display:block;font-size:12px;opacity:.8">اكتب الرقم 11 رقم ويبدأ بـ 01</small><button id="go">دخول</button></div>
 <div id="m" class="e"></div><div id="out"></div>
 <script>
-var U=new URLSearchParams(location.search),K=(U.get('k')||'').replace(/[^\w-]/g,''),Q=U.get('q')||'',S,P,$=function(i){return document.getElementById(i)},ST={p:'حضور',a:'غياب',e:'بعذر',m:'تعويض'};
+var U=new URLSearchParams(/[?&]k=/.test(location.search)?location.search:'k=AKfycbxTNoq-0Is4ylA-Yyuz6lb_ThmhVsLKqFEQgusKNxBN5i0FwCeJOURfkafmBuMHSkFD&q=wDlqkjvQUH9D'),K=(U.get('k')||'').replace(/[^\w-]/g,''),Q=U.get('q')||'',S,P,$=function(i){return document.getElementById(i)},ST={p:'حضور',a:'غياب',e:'بعذر',m:'تعويض'};
 function esc(v){return String(v).replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function fd(d){return d?d.split('-').reverse().join('/'):''}
 function tb(h,rows){return rows.length?'<h4>'+h+'</h4><table>'+rows.map(function(r){return'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join('')+'</table>':''}
