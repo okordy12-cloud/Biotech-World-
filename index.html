@@ -13,7 +13,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 5px;bord
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="hd"><i></i><h2>Biotech World</h2><small>بوابة الطالب</small></div>
-<div class="c" id="lg"><input id="s" inputmode="numeric" placeholder="المسلسل"><input id="p" inputmode="tel" placeholder="رقم الموبايل"><button id="go">دخول</button></div>
+<div class="c" id="lg"><input id="s" inputmode="numeric" placeholder="المسلسل"><label style="display:block">كود الدولة<select id="cc" style="width:100%;font:inherit;padding:10px;margin:6px 0;border-radius:8px"></select></label><input id="p" inputmode="tel" placeholder="رقم الموبايل"><small id="hint" style="display:block;font-size:12px;opacity:.8">اكتب الرقم 11 رقم ويبدأ بـ 01</small><button id="go">دخول</button></div>
 <div id="m" class="e"></div><div id="out"></div>
 <script>
 var U=new URLSearchParams(location.search),K=(U.get('k')||'').replace(/[^\w-]/g,''),Q=U.get('q')||'',S,P,$=function(i){return document.getElementById(i)},ST={p:'حضور',a:'غياب',e:'بعذر',m:'تعويض'};
@@ -27,6 +27,15 @@ function show(d){$('lg').style.display='none';
 var A='';if(d.mode==='att'){A='<h3>'+esc(d.name)+'</h3>'+(d.okq?'':'<p class="e">الـ QR ده مش صحيح. راجع الاستقبال.</p>')+d.courses.map(function(c){return'<div class="c"><b>'+esc(c.course)+'</b>'+(c.done?'<p>✔ حضورك النهارده متسجل</p>':c.can?'<button data-id="'+c.id+'">سجّل حضوري</button>':'<p class="e">مفيش تسجيل حضور ليك النهارده في الكورس ده.</p>')+'</div>'}).join('')}
 $('out').innerHTML=(A||'<h3>'+esc(d.name)+'</h3>')+d.courses.map(function(c){var u=c.cur==='USD'?' دولار':' جنيه',mn=function(x){return[fd(x[0]),x[1]+u+(x[2]?' — '+esc(x[2]):'')]};
 return'<div class="c"><b>'+esc(c.course)+'</b>'+tb('الحساب',[['السعر',c.price+u],['المدفوع',c.paid+u],['الباقي','<b>'+c.rem+u+'</b>']])+tb('الدفعات',(c.dep?[mn([c.depDate,c.dep,c.depM])]:[]).concat(c.pays.map(mn)))+tb('المرتجعات',c.refunds.map(mn))+tb('مواعيد الأقساط',c.dues.map(function(x){return[fd(x[0]),x[1]?'اتدفع':'لسه']}))+tb('الحضور',c.att.map(function(x){return[fd(x[0]),ST[x[1]]||'']}))+'</div>'}).join('')}
-$('go').onclick=function(){S=$('s').value;P=$('p').value;load()};
+const CC=[['20','مصر',11],['966','السعودية',9],['971','الإمارات',9],['965','الكويت',8],['974','قطر',8],['973','البحرين',8],['968','عُمان',8],['962','الأردن',9],['964','العراق',10],['961','لبنان',8],['970','فلسطين',9],['963','سوريا',9],['967','اليمن',9],['218','ليبيا',9],['249','السودان',9],['216','تونس',8],['213','الجزائر',9],['212','المغرب',9],['222','موريتانيا',8],['252','الصومال',9],['253','جيبوتي',8],['90','تركيا',10],['91','الهند',10],['1','أمريكا/كندا',10],['44','بريطانيا',10],['49','ألمانيا',11]];
+const digs=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');
+/* '' = فاضي، null = غلط */
+function mkPh(cc,v){let d=digs(v).replace(/^00/,'');if(!d)return'';if(cc==='20'){if(d.length===12&&d.startsWith('20'))d='0'+d.slice(2);return/^01\d{9}$/.test(d)?d:null}
+ if(!cc)return d.length>=8&&d.length<=15&&d[0]!=='0'?d:null;const n=CC.find(c=>c[0]===cc)[2];return d.startsWith(cc)&&d.length===cc.length+n?d:null}
+const phHint=(cc,v)=>{const c=CC.find(x=>x[0]===cc),t=cc==='20'?11:c?cc.length+c[2]:0,k=digs(v).length;return(cc==='20'?'اكتب الرقم 11 رقم ويبدأ بـ 01':c?'اكتب الرقم كامل بكود الدولة: '+cc+' وبعده '+c[2]+' أرقام':'اكتب الرقم كامل بكود الدولة')+(k&&t?' · كتبت '+k+' من '+t:'')};
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const m=/^(f_|se_)?(cc|ph|p)$/.exec(e.target.id||'');if(!m)return;const a=m[1]||'',h=document.getElementById(a+'hint'),s=document.getElementById(a+'cc'),i=document.getElementById(a?a+'ph':'p');if(h&&s&&i)h.textContent=phHint(s.value,i.value)}));
+const phErr=cc=>{const c=CC.find(x=>x[0]===cc);return cc==='20'?'رقم مصر لازم 11 رقم ويبدأ بـ 01':c?'رقم '+c[1]+' لازم يتكتب كامل: '+cc+' وبعده '+c[2]+' أرقام':'اكتب الرقم كامل بكود الدولة'};
+$('cc').innerHTML=CC.map(function(c){return'<option value="'+c[0]+'">'+c[1]+' +'+c[0]+'</option>'}).join('')+'<option value="">دولة تانية</option>';
+$('go').onclick=function(){var v=mkPh($('cc').value,$('p').value);if(!v){$('m').textContent=v===null?phErr($('cc').value):'اكتب رقم الموبايل';return}$('m').textContent='';S=$('s').value;P=v;load()};
 $('out').onclick=function(e){var id=e.target.getAttribute('data-id');if(!id)return;e.target.disabled=true;api('attend',Number(id)).then(load).catch(function(x){e.target.disabled=false;fail(x)})};
 </script></body></html>
