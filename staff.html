@@ -150,7 +150,7 @@ tr.imgrow td{background:var(--soft);text-align:center}.imgbox{padding:6px;displa
 <aside>
  <div class="brand"><i class="lg"></i><b class="tx">Biotech World<small>نظام إدارة الكورسات</small></b></div>
  <div class="navw"><div id="blob"></div><nav id="nv"></nav></div>
- <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2027.01.01-11</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي / توسيع القائمة (Ctrl+B)">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
+ <div class="sbf"><div class="tx" id="me" style="padding:2px 8px;font-size:12px;opacity:.85"></div><div class="tx" style="padding:0 8px 4px;font-size:10.5px;opacity:.5">v2027.01.01-12</div><button id="lo" title="خروج">⎋ <span class="tx">خروج</span></button><button id="fold" title="طي / توسيع القائمة (Ctrl+B)">☰ <span class="tx">طي القائمة</span></button><button id="th" title="فاتح / داكن">◐ <span class="tx">الوضع</span></button><span hidden><button id="dm"></button><button id="cl"></button></span></div>
 </aside>
 <section>
  <div class="top"><button class="b s" id="mnu" style="display:none">☰ القائمة</button><h1 id="tt"></h1><span id="st" class="bd x"></span><button class="b s" id="pk">طباعة / صورة</button><span id="ta"></span><div class="seg" id="br"></div></div>
@@ -227,7 +227,7 @@ const gas=(fn,...a)=>{if(!HK)return Promise.reject(new Error('اللينك نا�
 
 
 
-function glogout(){TOKEN='';ME=null;READY=false;try{sessionStorage.removeItem('cm_t')}catch(e){}draw()}
+function glogout(){TOKEN='';ME=null;READY=false;try{localStorage.removeItem('cm_t');localStorage.removeItem('cm_c');localStorage.removeItem('cm_q')}catch(e){}draw()}
 const waNum=n=>{n=String(n||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='20'+n.slice(1);return n};
 let DRAFT={};try{DRAFT=JSON.parse(localStorage.getItem('cm_draft')||'{}')}catch(e){}
 const NODRAFT=/^(pf_|at_|fl_|rf_|lg_|ef_|mb_|in_|lt_d|lt_m|up_n|xe_|[a-z]_i(?:f|th|b|d|w)$)/;
@@ -292,7 +292,7 @@ async function initDb(){if(GAS){LOCAL=false;READY=false;COLS.forEach(k=>S[k]=[])
  DB.doc('cfg/accounts').onSnapshot(sn=>{if(sn.exists&&sn.data().list)ACC=sn.data().list;if(first.acc)schedule();else done('acc')},()=>{});
  setTimeout(()=>{if(!READY)toast('الاتصال بطيء… لسه بنحمّل البيانات')},10000);stat()}
 async function login(){const pw=$('#lg_p').value.trim();if(!pw)return;
- if(GAS){try{$('#lg_e').textContent='جاري التحميل...';const r=await gas('login',pw,DEV);TOKEN=r.token;ME=r.user;PRE=r.first;if(r.users){USERS=r.users;ACC=r.users}try{sessionStorage.setItem('cm_t',JSON.stringify({t:TOKEN,u:ME}))}catch(e){}$('#lg_p').value='';$('#lg_e').textContent='';tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash';await gstart();draw()}catch(e){$('#lg_e').textContent=(e&&e.message)||'حصلت مشكلة. جرّب تاني.'}return}
+ if(GAS){try{$('#lg_e').textContent='جاري التحميل...';const r=await gas('login',pw,DEV);TOKEN=r.token;ME=r.user;PRE=r.first;if(r.users){USERS=r.users;ACC=r.users}try{localStorage.setItem('cm_t',JSON.stringify({t:TOKEN,u:ME,at:Date.now()}))}catch(e){}$('#lg_p').value='';$('#lg_e').textContent='';tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash';await gstart();draw()}catch(e){$('#lg_e').textContent=(e&&e.message)||'حصلت مشكلة. جرّب تاني.'}return}
  for(const a of ACC){const ok=a.pw?a.pw===pw:(a.h&&await sha(a.id+':'+pw)===a.h);if(ok){ME=a;try{sessionStorage.setItem('cm_me',a.id)}catch(e){}$('#lg_p').value='';$('#lg_e').textContent='';tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash';seedIf();draw();return}}$('#lg_e').textContent='كلمة السر غلط. جرّب تاني.'}
 async function addStu(ns,c,nm){if(GAS){try{ns.id=await gas('addStudent',TOKEN,JSON.stringify(ns))}catch(e){toast('تعذر الحفظ: '+((e&&e.message)||'جرّب تاني'));sendStop();document.getElementById('er')&&(g('er').textContent='');return}clearDraft('f_');S.students.push(ns);LAST.students.set(String(ns.id),JSON.stringify(ns));rv('طالب','إضافة','#'+ns.id+' '+nm+' — '+c.name,ns.dep,ns.cur,{k:'s',id:ns.id});save();toast('اتضاف الطالب: '+nm+' (مسلسل '+ns.id+')');sendNew(ns);draw();return}
  if(DB){for(let i=0;i<12;i++){try{const r=await DB.doc('locks/serial').acquire({holder:HOLD,ttlMs:3000});if(r.acquired)break}catch(e){break}await new Promise(z=>setTimeout(z,350))}}
@@ -477,8 +477,27 @@ const okPh=v=>{const d=digs(v);return!d||mkPh(ccOf(d),d)!==null};
 let RM='',RMD='',SL='';
 const remCard=()=>`<div class="card"><h2>التذكير</h2><div class="g"><label>نوع التذكير<select id="rm_m">${[['','من غير تذكير'],['bk','تذكير الحجوزات'],['inst','تذكير الأقساط (خلال '+UP+' يوم)'],['id','تذكير بالرقم المسلسل']].map(x=>`<option value="${x[0]}"${x[0]===RM?' selected':''}>${x[1]}</option>`).join('')}</select></label>${RM==='bk'?`<label>معاد المجموعة الجاية<input id="rm_d" dir="ltr" placeholder="يوم/شهر/سنة" value="${esc(RMD)}"></label>`:''}</div></div>`;
 const remList=L=>{const lim=iso(new Date(Date.now()+UP*864e5));return L.filter(s=>RM==='bk'?s.st==='book':RM==='inst'?act0(s)&&calc(s).rem>0&&nd(s)&&nd(s)>=today()&&nd(s)<=lim:true)};
+/* الرجوع السريع: بنحفظ آخر بيانات والتاب على الجهاز 12 ساعة */
+const HRS12=432e5;
+function cacheSave(){if(!GAS||!READY||!ME||!TOKEN)return;try{localStorage.setItem('cm_t',JSON.stringify({t:TOKEN,u:ME,at:Date.now()}));const d={};COLS.forEach(k=>d[k]=[...LAST[k].values()]);
+ localStorage.setItem('cm_c',JSON.stringify({u:ME.id,tab,y:window.scrollY,d,c:{sales:S.sales,lects:S.lects,th:S.th,cons:S.cons,comm:S.comm,countries:S.countries,exc:S.exc}}))}catch(e){}}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem('cm_c')||'null');if(!c||!ME||c.u!==ME.id)return 0;COLS.forEach(k=>{const j=c.d[k]||[];S[k]=j.map(x=>JSON.parse(x));LAST[k]=new Map(j.map(x=>[String(JSON.parse(x).id),x]))});
+ Object.keys(c.c).forEach(k=>{if(c.c[k]!==undefined)S[k]=c.c[k]});LC=cfgJ();if(allowedTabs().some(x=>x[0]===c.tab))tab=c.tab;READY=true;return c.y||1}catch(e){return 0}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cacheSave()});window.addEventListener('pagehide',cacheSave);
+function bootGas(){const y=cacheLoad();if(y){draw();window.scrollTo(0,y)}gstart().then(()=>{draw();if(y)window.scrollTo(0,y);cacheSave()}).catch(e=>{if(/الجلسة/.test((e&&e.message)||''))glogout();else{toast('النت ضعيف… بنحاول تاني');setTimeout(bootGas,5000)}})}
+/* تذكير للكل: واحد ورا التاني */
+let QU=null;try{QU=JSON.parse(localStorage.getItem('cm_q')||'null')}catch(e){}
+const qSave=()=>{try{localStorage.setItem('cm_q',JSON.stringify(QU))}catch(e){}};
+const goodPh=s=>!!s.ph&&okPh(s.ph)&&digs(s.ph).length>=10;
+function qBox(R){if(!R.length)return'';if(!QU||QU.m!==RM)return`<button class="b" data-q="start">تذكير للكل (${R.length})</button>`;
+ const s=S.students.find(x=>x.id===QU.ids[QU.i]),bad=QU.bad.length?`<div class="neg">أرقام فيها مشكلة (مسلسل): ${QU.bad.join('، ')}</div>`:'';
+ return`<div class="card">${s?`<div>${QU.i+1} من ${QU.ids.length}: <b>${esc(s.name)}</b> (${s.id})</div><button class="b" data-q="send">إرسال واللي بعده</button> <button class="b s" data-q="skip">تخطي</button> `:`<div>خلصت. اتفتح واتساب لـ ${QU.sent} طالب.</div>`}<button class="b s" data-q="end">إنهاء</button>${bad}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q;if(RM==='bk'&&!pd(RMD)&&a!=='end'){toast('اكتب معاد المجموعة الجاية الأول');return}
+ if(a==='start'){const R=remList(S.students.filter(vis).filter(fmatch));QU={m:RM,d:RMD,ids:R.filter(goodPh).map(s=>s.id),bad:R.filter(s=>!goodPh(s)).map(s=>s.id),i:0,sent:0}}
+ else if(a==='end')QU=null;else{const s=S.students.find(x=>x.id===QU.ids[QU.i]);if(a==='send'&&s){window.open('https://wa.me/'+waNum(s.ph)+'?text='+encodeURIComponent(remMsg(s)),'_blank');QU.sent++}QU.i++}
+ qSave();dbT()});
 function remT(L){const R=remList(L);$('#dbk').innerHTML=`<div class="kp"><div><small>عدد الطلاب في التذكير</small><b>${R.length}</b></div></div>`;
- $('#dbt').innerHTML=`<table>${th(['م','الاسم','الكورس',RM==='inst'?'معاد القسط':'الموبايل','تذكير'])}<tbody>${R.slice(0,LIM).map(s=>`<tr><td>${s.id}</td><td class="n">${esc(s.name)}</td><td class="n">${esc(crs(s.cid).name)}</td><td>${RM==='inst'?fd(nd(s)):esc(s.ph||'—')}</td><td>${s.ph?`<button class="b s" data-rm="${s.id}">واتساب</button>`:'مفيش رقم'}</td></tr>`).join('')}</tbody></table>${R.length>LIM?'<button class="b s" data-a="more">عرض المزيد</button>':''}`}
+ $('#dbt').innerHTML=qBox(R)+`<table>${th(['م','الاسم','الكورس',RM==='inst'?'معاد القسط':'الموبايل','تذكير'])}<tbody>${R.slice(0,LIM).map(s=>`<tr><td>${s.id}</td><td class="n">${esc(s.name)}</td><td class="n">${esc(crs(s.cid).name)}</td><td>${RM==='inst'?fd(nd(s)):esc(s.ph||'—')}</td><td>${s.ph?`<button class="b s" data-rm="${s.id}">واتساب</button>`:'مفيش رقم'}</td></tr>`).join('')}</tbody></table>${R.length>LIM?'<button class="b s" data-a="more">عرض المزيد</button>':''}`}
 const remMsg=s=>{const c=crs(s.cid).name,h='أهلاً '+s.name+'،\n';
  if(RM==='bk')return h+'بنعرفك إن معادك يوم '+fd(pd(RMD))+' في كورس '+c+' اللي حضرتك حاجز فيه. من فضلك أكد الحجز، أو عرفنا لو فيه أي تغيير أو إلغاء.';
  if(RM==='inst')return h+'بنفكرك إن على حضرتك قسط يوم '+fd(nd(s))+' في كورس '+c+' ولازم السداد. المتبقي: '+mc(calc(s).rem,s.cur)+'.';
@@ -940,9 +959,9 @@ $('#dm').onclick=()=>{if(!LOCAL)return;const nm=['مريم هشام','أحمد �
  nm.forEach((n,i)=>{const c=cs[(i*5)%cs.length],ct=natOf(c)==='cn'?CN[i%6]:(i%4===3?'أجنبي':'مصري'),r=priceFor(c,ct,0),dt=iso(new Date(d0-i*3*864e5)),s={id:nextSerial(),date:dt,name:n,ph:'010'+String(20000000+i*1234567).slice(0,8),cid:c.id,country:ct,sch:['الجمعة 6م','السبت 4م'][i%2],tier:0,price:r.price,cur:r.cur,disc:i%4===0?Math.round(r.price*.1):0,dep:Math.round(r.price*.2),dm:'إنستاباي',sales:sa[i%3],st:i===10?'book':i===7?'wd':i===5?'fin':'cont',post:'',start:dt,dues:[iso(new Date(+d0+(i%5-2)*2592e5)),iso(new Date(+d0+(i%5+2)*2592e5)),'',''],note:'',by:sa[i%3],ts:Date.now()-i*18e6};S.students.push(s);rv('طالب','إضافة','#'+s.id+' '+n+' — '+c.name,s.dep,s.cur,{k:'s',id:s.id});
   if(i%3!==2)S.payments.push({id:uid(),sid:s.id,date:dt,amt:Math.round(r.price*.4),m:'كاش',cur:s.cur,by:s.by,ts:s.ts});if(i%5===0)S.payments.push({id:uid(),sid:s.id,date:dt,amt:Math.round(r.price*.3),m:'إنستاباي',cur:s.cur,by:s.by,ts:s.ts+36e5})});(()=>{const byC={};S.students.forEach(s=>{if(!byC[s.cid]){const gg={id:S.groups.length+1,cid:s.cid,days:[5,6],time:'18:00',start:iso(new Date(+d0-14*864e5)),total:6,cap:0,cancelled:[],by:'المحاسب',ts:Date.now()};while(![5,6].includes(dow(gg.start)))gg.start=dAdd(gg.start,1);S.groups.push(gg);byC[s.cid]=gg}const gg=byC[s.cid];s.gid=gg.id;s.sch=gShort(gg);s.start=gg.start});S.groups.forEach(gg=>{sessions(gg).filter(d=>d<=today()).forEach((d,k)=>S.students.filter(s=>s.gid===gg.id&&act0(s)).forEach((s,j)=>{if((j+k)%4!==3)S.att.push({id:aid(s.id,d),sid:s.id,gid:gg.id,d,n:k+1,st:(j+k)%7===0?'e':'p',by:'الاستقبال',ts:Date.now()})}))})})();[['إيجار',15000,'lab'],['مرتبات',22000,'shared'],['إعلانات وتسويق',6000,'abroad']].forEach((x,i)=>{const e={id:uid(),date:today(),cat:x[0],desc:'',amt:x[1],m:'كاش',t:'e',sid:0,cur:'EGP',br:x[2],by:'المحاسب',ts:Date.now()-i*36e5};S.exp.push(e);rv('مصروف','إضافة',x[0],x[1],'EGP',{k:'x',id:e.id})});save();draw();toast('اتضافت بيانات تجريبية')};
 $('#cl').onclick=()=>{if(!LOCAL)return;const b=$('#cl');if(!armed){armed=true;b.textContent='اضغط تاني للتأكيد';setTimeout(()=>{armed=false;b.textContent='مسح كل البيانات'},3000);return}S.students=[];S.payments=[];S.exp=[];S.rev=[];armed=false;b.textContent='مسح كل البيانات';save();draw();toast('اتمسحت بيانات الطلاب والدفعات')};
-if(GAS){try{const j=JSON.parse(sessionStorage.getItem('cm_t')||'null');if(j&&j.t){TOKEN=j.t;ME=j.u;tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash'}}catch(e){}}
+if(GAS){try{const j=JSON.parse(localStorage.getItem('cm_t')||'null');if(j&&j.t&&Date.now()-j.at<432e5){TOKEN=j.t;ME=j.u;tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash'}}catch(e){}}
 else try{const id=sessionStorage.getItem('cm_me'),a=ACC.find(x=>x.id===id);if(a){ME=a;tab=allowedTabs()[0]?allowedTabs()[0][0]:'dash'}}catch(e){}
-draw();initDb().then(()=>{if(GAS&&TOKEN)gstart().then(draw).catch(()=>glogout());else draw()});
+draw();initDb().then(()=>{if(GAS&&TOKEN)bootGas();else draw()});
 </script>
 </body>
 </html>
